@@ -1,0 +1,7 @@
+fastapi[standard]
+pydantic
+python-dotenv
+openai
+pinecone
+pypdf
+rank-bm25
