@@ -6,7 +6,6 @@ from app.services.vector_service import embed_texts
 import re
 
 def cosine_similarity(vect_a: list[float], vect_b: list[float]) -> float:
-    print("Inside ingestion - cosine_similarity")
     dot = sum(a*b for a,b in zip(vect_a, vect_b))
     norm_a = math.sqrt(sum(a*a for a in vect_a))
     norm_b = math.sqrt(sum(b*b for b in vect_b))
