@@ -5,3 +5,4 @@ openai
 pinecone
 pypdf
 rank-bm25
+senetence-transformers
