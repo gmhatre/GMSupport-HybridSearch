@@ -140,3 +140,56 @@ def hybrid_search_chunks(
                         return combined
     return combined
 
+# using reciprocalRankFusion
+def reciprocal_rank_fusion(
+    ranked_lists: list[list[dict]],
+    k: int = 60,
+    top_n: int = 4,
+) -> list[dict]:
+    rrf_scores: dict[tuple, float] = {}
+    chunk_lookup: dict[tuple, dict] = {}
+
+    for result_list in ranked_lists:
+        for rank, item in enumerate(result_list, start=1):
+            key = (item.get("source"), item.get("chunk_index"), item.get("text"))
+            rrf_scores[key] = rrf_scores.get(key, 0.0) + (1.0 / (k + rank))
+            chunk_lookup[key] = item
+
+    sorted_keys = sorted(rrf_scores.keys(), key=lambda key: rrf_scores[key], reverse=True)
+
+    fused_results: list[dict] = []
+    for key in sorted_keys[:top_n]:
+        meta = chunk_lookup[key]
+        print(f"[rrf score: {rrf_scores[key]:.5f}] {meta.get('source')} (chunk {meta.get('chunk_index')})")
+        fused_results.append(meta)
+
+    return fused_results
+
+def hybrid_rrf_search_chunks(
+    question: str,
+    all_chunks: list[DocumentChunk],
+    top_k: int = 4,
+    min_score: float = 0.35,
+    namespace: str = pinecone_namespace,
+    rrf_k: int = 60,
+) -> list[dict]:
+    candidate_k = top_k * 2
+
+    semantic_results = search_chunks_with_threshold(
+        question=question,
+        top_k=candidate_k,
+        min_score=min_score,
+        namespace=namespace,
+    )
+    keyword_results = keyword_search_chunk(
+        question=question,
+        all_chunks=all_chunks,
+        top_k=candidate_k,
+    )
+
+    return reciprocal_rank_fusion(
+        ranked_lists=[semantic_results, keyword_results],
+        k=rrf_k,
+        top_n=top_k,
+    )
+
