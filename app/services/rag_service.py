@@ -167,7 +167,6 @@ def answer_rrf_rerank_query(
     namespace: str = pinecone_namespace,
     rrf_k: int = 60,
 ) -> QueryResponse:
-    print("Inside rag - answer_rerank_query")
     chunks = hybrid_rrf_rerank_search_chunks(
         question=question,
         all_chunks=get_chunks(),
